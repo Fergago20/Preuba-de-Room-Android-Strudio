@@ -9,16 +9,20 @@ import ni.edu.uam.pruebaroom.modelo.PrestamoConEquipo
 interface PrestamoDao {
     @Query("SELECT * FROM prestamos")
     fun obtenerTodos(): Flow<List<Prestamo>>
+
     @Insert
     suspend fun insertar(prestamo: Prestamo): Long
+
     @Update
     suspend fun actualizar(prestamo: Prestamo)
+
     @Delete
     suspend fun eliminar(prestamo: Prestamo)
+
     @Query("""
         SELECT * FROM prestamos
         WHERE solicitante LIKE '%' || :texto || '%'
-        OR equipoId LIKE '%' || :texto || '%'
+        OR CAST(equipoId AS TEXT) LIKE '%' || :texto || '%'
     """)
     fun buscar(texto: String): Flow<List<Prestamo>>
 
@@ -26,4 +30,11 @@ interface PrestamoDao {
     @Query("SELECT * FROM prestamos")
     fun obtenerPrestamosConEquipo(): Flow<List<PrestamoConEquipo>>
 
+    @Transaction
+    @Query("""
+        SELECT * FROM prestamos
+        WHERE solicitante LIKE '%' || :texto || '%'
+        OR CAST(equipoId AS TEXT) LIKE '%' || :texto || '%'
+    """)
+    fun buscarPrestamosConEquipo(texto: String): Flow<List<PrestamoConEquipo>>
 }

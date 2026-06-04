@@ -22,12 +22,25 @@ class PrestamoViewModel(private val prestamoRepo: PrestamoRepo) : ViewModel() {
                 _prestamos.value = it
             }
         }
+        viewModelScope.launch {
+            prestamoRepo.obtenerPrestamosConEquipo().collect {
+                _prestamosConEquipo.value = it
+            }
+        }
     }
 
     fun insertar(prestamo: Prestamo) {
         viewModelScope.launch {
             prestamoRepo.insertar(prestamo)
         }
+    }
+
+    suspend fun registrarPrestamo(prestamo: Prestamo) {
+        prestamoRepo.registrarPrestamo(prestamo)
+    }
+
+    suspend fun registrarDevolucion(equipoId: Int) {
+        prestamoRepo.registrarDevolucion(equipoId)
     }
 
     fun actualizar(prestamo: Prestamo) {
@@ -53,6 +66,14 @@ class PrestamoViewModel(private val prestamoRepo: PrestamoRepo) : ViewModel() {
     fun obtenerPrestamosConEquipo() {
         viewModelScope.launch {
             prestamoRepo.obtenerPrestamosConEquipo().collect {
+                _prestamosConEquipo.value = it
+            }
+        }
+    }
+
+    fun buscarPrestamosConEquipo(texto: String) {
+        viewModelScope.launch {
+            prestamoRepo.buscarPrestamosConEquipo(texto).collect {
                 _prestamosConEquipo.value = it
             }
         }

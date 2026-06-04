@@ -2,21 +2,43 @@ package ni.edu.uam.pruebaroom.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Paleta pastel
-val PrimaryPastel = Color(0xFFA8DADC) // Pastel aqua
-val OnPrimaryPastel = Color(0xFF012A4A) // Contraste profundo
-val SecondaryPastel = Color(0xFFFFD6A5) // Pastel apricot
-val AccentPastel = Color(0xFFCFB4DB) // Pastel lavender
-val BackgroundPastel = Color(0xFFFFF8EA) // Warm ivory
-val SurfacePastel = Color(0xFFF6F7FB) // Soft gray
-val ErrorPastel = Color(0xFFF28B82) // Soft red
-val OnBackground = Color(0xFF1B2430) // Texto principal
+// =====================================================
+// COLORES PRINCIPALES
+// =====================================================
 
-// Compatibilidad con esquema antiguo (por si Theme.kt los referencia)
-val Purple80 = PrimaryPastel
-val PurpleGrey80 = SecondaryPastel
-val Pink80 = AccentPastel
+val PrimaryPastel = Color(0xFF6C8EBF)
+val OnPrimaryPastel = Color.Black
 
-val Purple40 = PrimaryPastel
-val PurpleGrey40 = SecondaryPastel
-val Pink40 = AccentPastel
+val SecondaryPastel = Color(0xFFFFBFA3)
+val OnSecondaryPastel = Color.Black
+
+val AccentPastel = Color(0xFFB39DDB)
+val OnAccentPastel = Color.Black
+
+// =====================================================
+// FONDOS
+// =====================================================
+
+val BackgroundPastel = Color(0xFFF5F7FA)
+
+val SurfacePastel = Color.White
+
+// =====================================================
+// TEXTOS
+// =====================================================
+
+val OnBackground = Color.Black
+
+val OnSurface = Color.Black
+
+
+val ErrorPastel = Color(0xFFE57373)
+
+
+
+// =====================================================
+// COMPONENTES
+// =====================================================
+
+val BorderColor = Color(0xFFD6D6D6)
+

@@ -38,4 +38,12 @@ class EquipoViewModel(private val equipoRepo: EquipoRepo) : ViewModel() {
             equipoRepo.eliminar(equipo)
         }
     }
+
+    fun buscar(texto: String) {
+        viewModelScope.launch {
+            equipoRepo.buscar(texto).collect {
+                _equipos.value = it
+            }
+        }
+    }
 }

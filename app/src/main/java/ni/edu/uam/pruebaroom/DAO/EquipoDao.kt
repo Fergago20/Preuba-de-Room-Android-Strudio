@@ -25,4 +25,25 @@ interface EquipoDao {
     """)
     fun buscar(texto: String): Flow<List<Equipo>>
 
+    @Query("""
+        UPDATE equipos
+        SET disponible = 0
+        WHERE id = :equipoId
+    """)
+    suspend fun marcarNoDisponible(equipoId: Int)
+
+    @Query("""
+        UPDATE equipos
+        SET disponible = 1
+        WHERE id = :equipoId
+    """)
+    suspend fun marcarDisponible(equipoId: Int)
+
+    @Query("""
+        SELECT disponible
+        FROM equipos
+        WHERE id = :equipoId
+    """)
+    suspend fun estaDisponible(equipoId: Int): Boolean
+
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,6 +17,9 @@ import androidx.compose.ui.unit.dp
 fun DashboardScreen(onNavigateToDetails: (Long) -> Unit, onNavigateToSettings: () -> Unit) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text(text = "Dashboard", style = MaterialTheme.typography.titleLarge)
+        Button(onClick = onNavigateToSettings, modifier = Modifier.padding(top = 8.dp)) {
+            Text(text = "Ajustes")
+        }
 
         // Lista de ejemplo
         val items = listOf(1L, 2L, 3L)

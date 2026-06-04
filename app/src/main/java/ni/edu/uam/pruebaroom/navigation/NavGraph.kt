@@ -1,33 +1,60 @@
 package ni.edu.uam.pruebaroom.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import ni.edu.uam.pruebaroom.ui.dashboard.DashboardScreen
-import ni.edu.uam.pruebaroom.ui.details.DetailsScreen
-import ni.edu.uam.pruebaroom.ui.settings.SettingsScreen
+import ni.edu.uam.pruebaroom.ui.screens.HomeScreen
+import ni.edu.uam.pruebaroom.ui.screens.AddScreen
+import ni.edu.uam.pruebaroom.ui.screens.DetailsScreen
+import ni.edu.uam.pruebaroom.ui.screens.SettingsScreen
+import ni.edu.uam.pruebaroom.viewmodel.EquipoViewModel
+import ni.edu.uam.pruebaroom.viewmodel.PrestamoViewModel
 
 @Composable
-fun AppNavGraph(startDestination: String = Destinations.DASHBOARD, navController: NavHostController = rememberNavController()) {
+fun AppNavGraph(
+    startDestination: String = "home_screen",
+    navController: NavHostController = rememberNavController(),
+    viewModelFactory: ViewModelProvider.Factory
+) {
     NavHost(navController = navController, startDestination = startDestination) {
-        composable(Destinations.DASHBOARD) {
-            DashboardScreen(onNavigateToDetails = { id -> navController.navigate(detailsRoute(id)) }, onNavigateToSettings = { navController.navigate(Destinations.SETTINGS) })
+        composable("home_screen") {
+            val equipoViewModel: EquipoViewModel = viewModel(factory = viewModelFactory)
+            val prestamoViewModel: PrestamoViewModel = viewModel(factory = viewModelFactory)
+            HomeScreen(
+                navController = navController,
+                equipoViewModel = equipoViewModel,
+                prestamoViewModel = prestamoViewModel
+            )
         }
 
-        composable(
-            route = Destinations.DETAILS,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("id") ?: 0L
-            DetailsScreen(id = id, onBack = { navController.popBackStack() })
+        composable("add_screen") {
+            val equipoViewModel: EquipoViewModel = viewModel(factory = viewModelFactory)
+            AddScreen(
+                navController = navController,
+                equipoViewModel = equipoViewModel
+            )
         }
 
-        composable(Destinations.SETTINGS) {
-            SettingsScreen(onBack = { navController.popBackStack() })
+        composable("details_screen") {
+            val equipoViewModel: EquipoViewModel = viewModel(factory = viewModelFactory)
+            DetailsScreen(
+                navController = navController,
+                equipoViewModel = equipoViewModel
+            )
+        }
+
+        composable("settings_screen") {
+            val equipoViewModel: EquipoViewModel = viewModel(factory = viewModelFactory)
+            val prestamoViewModel: PrestamoViewModel = viewModel(factory = viewModelFactory)
+            SettingsScreen(
+                navController = navController,
+                equipoViewModel = equipoViewModel,
+                prestamoViewModel = prestamoViewModel
+            )
         }
     }
 }

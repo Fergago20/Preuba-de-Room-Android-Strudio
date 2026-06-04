@@ -1,11 +1,14 @@
 package ni.edu.uam.pruebaroom.repositorio
 
+import androidx.room.Transaction
+import ni.edu.uam.pruebaroom.DAO.EquipoDao
 import ni.edu.uam.pruebaroom.DAO.PrestamoDao
 import ni.edu.uam.pruebaroom.modelo.Prestamo
 
 
 class PrestamoRepo(
-    private val prestamoDao: PrestamoDao
+    private val prestamoDao: PrestamoDao,
+    private val equipoDao: EquipoDao
 ) {
 
     fun obtenerTodos() = prestamoDao.obtenerTodos()
@@ -14,5 +17,26 @@ class PrestamoRepo(
     suspend fun eliminar(prestamo: Prestamo) = prestamoDao.eliminar(prestamo)
     fun buscar(texto: String) = prestamoDao.buscar(texto)
     fun obtenerPrestamosConEquipo() = prestamoDao.obtenerPrestamosConEquipo()
+    fun buscarPrestamosConEquipo(texto: String) = prestamoDao.buscarPrestamosConEquipo(texto)
 
+    @Transaction
+    suspend fun registrarPrestamo(prestamo: Prestamo) {
+
+        val disponible =
+            equipoDao.estaDisponible(prestamo.equipoId)
+
+        if (!disponible) {
+            throw Exception("El equipo no está disponible")
+        }
+
+        prestamoDao.insertar(prestamo)
+
+        equipoDao.marcarNoDisponible(prestamo.equipoId)
+    }
+
+    @Transaction
+    suspend fun registrarDevolucion(equipoId: Int) {
+
+        equipoDao.marcarDisponible(equipoId)
+    }
 }
