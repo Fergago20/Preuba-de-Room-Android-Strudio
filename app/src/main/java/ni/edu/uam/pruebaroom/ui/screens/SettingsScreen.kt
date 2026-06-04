@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +28,8 @@ import ni.edu.uam.pruebaroom.ui.components.AppTopBar
 import ni.edu.uam.pruebaroom.ui.theme.*
 import ni.edu.uam.pruebaroom.viewmodel.EquipoViewModel
 import ni.edu.uam.pruebaroom.viewmodel.PrestamoViewModel
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun SettingsScreen(
@@ -44,6 +47,10 @@ fun SettingsScreen(
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var successMsg by remember { mutableStateOf<String?>(null) }
     var searchLoanText by remember { mutableStateOf("") }
+    var prestamoAEditar by remember { mutableStateOf<Prestamo?>(null) }
+
+    // Filtrar solo los préstamos activos (sin fecha de devolución)
+    val prestamosActivos = prestamosConEquipo.filter { it.prestamo.fechaDevolucion == null }
 
     Scaffold(
         topBar = {
@@ -101,7 +108,9 @@ fun SettingsScreen(
                                 focusedTextColor = Color.Black,
                                 unfocusedTextColor = Color.Black,
                                 focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White
+                                unfocusedContainerColor = Color.White,
+                                focusedLabelColor = Color.Black,
+                                unfocusedLabelColor = Color.DarkGray
                             )
                         )
 
@@ -116,7 +125,9 @@ fun SettingsScreen(
                                 focusedTextColor = Color.Black,
                                 unfocusedTextColor = Color.Black,
                                 focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White
+                                unfocusedContainerColor = Color.White,
+                                focusedLabelColor = Color.Black,
+                                unfocusedLabelColor = Color.DarkGray
                             )
                         )
 
@@ -131,7 +142,9 @@ fun SettingsScreen(
                                 focusedTextColor = Color.Black,
                                 unfocusedTextColor = Color.Black,
                                 focusedContainerColor = Color.White,
-                                unfocusedContainerColor = Color.White
+                                unfocusedContainerColor = Color.White,
+                                focusedLabelColor = Color.Black,
+                                unfocusedLabelColor = Color.DarkGray
                             )
                         )
 
@@ -188,16 +201,13 @@ fun SettingsScreen(
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 
-                // Barra de búsqueda de préstamos
                 OutlinedTextField(
                     value = searchLoanText,
                     onValueChange = { 
                         searchLoanText = it
                         prestamoViewModel.buscarPrestamosConEquipo(it)
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     placeholder = { Text("Buscar préstamo...", color = Color.Gray) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color.Black) },
                     shape = RoundedCornerShape(12.dp),
@@ -206,32 +216,111 @@ fun SettingsScreen(
                         focusedTextColor = Color.Black,
                         unfocusedTextColor = Color.Black,
                         focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White
+                        unfocusedContainerColor = Color.White,
+                        focusedLabelColor = Color.Black,
+                        unfocusedLabelColor = Color.DarkGray
                     )
                 )
             }
 
-            items(prestamosConEquipo, key = { it.prestamo.id }) { item ->
+            items(prestamosActivos, key = { it.prestamo.id }) { item ->
                 PrestamoMejoradoCard(
                     data = item,
                     onDevolver = {
+                        val fechaActual = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
                         scope.launch {
-                            prestamoViewModel.registrarDevolucion(item.equipo.id)
-                            prestamoViewModel.eliminar(item.prestamo)
+                            try {
+                                prestamoViewModel.registrarDevolucion(item.prestamo, fechaActual)
+                                successMsg = "Devolución registrada correctamente"
+                                errorMsg = null
+                            } catch (e: Exception) {
+                                errorMsg = "Error al devolver: ${e.message}"
+                                successMsg = null
+                            }
                         }
-                    }
+                    },
+                    onEdit = { prestamoAEditar = item.prestamo }
                 )
             }
             
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
+
+        // Diálogo de Edición de Préstamo
+        prestamoAEditar?.let { prestamo ->
+            EditPrestamoDialog(
+                prestamo = prestamo,
+                onDismiss = { prestamoAEditar = null },
+                onConfirm = { updatedPrestamo ->
+                    prestamoViewModel.actualizar(updatedPrestamo)
+                    prestamoAEditar = null
+                }
+            )
+        }
     }
+}
+
+@Composable
+fun EditPrestamoDialog(
+    prestamo: Prestamo,
+    onDismiss: () -> Unit,
+    onConfirm: (Prestamo) -> Unit
+) {
+    var solicitante by remember { mutableStateOf(prestamo.solicitante) }
+    var fecha by remember { mutableStateOf(prestamo.fechaPrestamo) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Editar Información", color = Color.Black, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = solicitante,
+                    onValueChange = { solicitante = it },
+                    label = { Text("Solicitante") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black, 
+                        unfocusedTextColor = Color.Black,
+                        focusedLabelColor = Color.Black,
+                        unfocusedLabelColor = Color.DarkGray
+                    )
+                )
+                OutlinedTextField(
+                    value = fecha,
+                    onValueChange = { fecha = it },
+                    label = { Text("Fecha (AAAA-MM-DD)") },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black, 
+                        unfocusedTextColor = Color.Black,
+                        focusedLabelColor = Color.Black,
+                        unfocusedLabelColor = Color.DarkGray
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { 
+                onConfirm(Prestamo(
+                    id = prestamo.id,
+                    equipoId = prestamo.equipoId,
+                    solicitante = solicitante,
+                    fechaPrestamo = fecha,
+                    fechaDevolucion = prestamo.fechaDevolucion
+                ))
+            }) { Text("Actualizar") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar", color = Color.Black) }
+        },
+        containerColor = Color.White
+    )
 }
 
 @Composable
 fun PrestamoMejoradoCard(
     data: PrestamoConEquipo,
-    onDevolver: () -> Unit
+    onDevolver: () -> Unit,
+    onEdit: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -257,16 +346,8 @@ fun PrestamoMejoradoCard(
                         color = Color.DarkGray
                     )
                 }
-                Surface(
-                    color = SecondaryPastel,
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = "EN PRÉSTAMO",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = Color.Black
-                    )
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Default.Edit, contentDescription = "Editar", tint = PrimaryPastel)
                 }
             }
             

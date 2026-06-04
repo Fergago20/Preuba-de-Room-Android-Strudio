@@ -21,22 +21,26 @@ class PrestamoRepo(
 
     @Transaction
     suspend fun registrarPrestamo(prestamo: Prestamo) {
-
-        val disponible =
-            equipoDao.estaDisponible(prestamo.equipoId)
+        val disponible = equipoDao.estaDisponible(prestamo.equipoId)
 
         if (!disponible) {
             throw Exception("El equipo no está disponible")
         }
 
         prestamoDao.insertar(prestamo)
-
         equipoDao.marcarNoDisponible(prestamo.equipoId)
     }
 
     @Transaction
-    suspend fun registrarDevolucion(equipoId: Int) {
-
-        equipoDao.marcarDisponible(equipoId)
+    suspend fun registrarDevolucion(prestamo: Prestamo, fechaDevolucion: String) {
+        val prestamoFinalizado = Prestamo(
+            id = prestamo.id,
+            equipoId = prestamo.equipoId,
+            solicitante = prestamo.solicitante,
+            fechaPrestamo = prestamo.fechaPrestamo,
+            fechaDevolucion = fechaDevolucion
+        )
+        prestamoDao.actualizar(prestamoFinalizado)
+        equipoDao.marcarDisponible(prestamo.equipoId)
     }
 }

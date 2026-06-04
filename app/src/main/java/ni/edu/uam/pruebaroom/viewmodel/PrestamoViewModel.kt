@@ -39,8 +39,8 @@ class PrestamoViewModel(private val prestamoRepo: PrestamoRepo) : ViewModel() {
         prestamoRepo.registrarPrestamo(prestamo)
     }
 
-    suspend fun registrarDevolucion(equipoId: Int) {
-        prestamoRepo.registrarDevolucion(equipoId)
+    suspend fun registrarDevolucion(prestamo: Prestamo, fechaDevolucion: String) {
+        prestamoRepo.registrarDevolucion(prestamo, fechaDevolucion)
     }
 
     fun actualizar(prestamo: Prestamo) {
@@ -78,5 +78,4 @@ class PrestamoViewModel(private val prestamoRepo: PrestamoRepo) : ViewModel() {
             }
         }
     }
-
 }

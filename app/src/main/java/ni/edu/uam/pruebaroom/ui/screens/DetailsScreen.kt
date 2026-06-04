@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,6 +27,7 @@ fun DetailsScreen(
 ) {
     val equipos by equipoViewModel.equipos.collectAsState()
     var searchText by remember { mutableStateOf("") }
+    var equipoAEditar by remember { mutableStateOf<Equipo?>(null) }
 
     Scaffold(
         topBar = {
@@ -38,7 +40,6 @@ fun DetailsScreen(
                 .background(BackgroundPastel)
                 .padding(innerPadding)
         ) {
-            // Barra de búsqueda
             OutlinedTextField(
                 value = searchText,
                 onValueChange = { 
@@ -77,40 +78,102 @@ fun DetailsScreen(
                 items(equipos, key = { it.id }) { equipo ->
                     EquipoCard(
                         equipo = equipo,
-                        onDelete = { equipoViewModel.eliminar(equipo) }
+                        onDelete = { equipoViewModel.eliminar(equipo) },
+                        onEdit = { equipoAEditar = equipo }
                     )
                 }
                 
                 item { Spacer(modifier = Modifier.height(16.dp)) }
             }
         }
+
+        // Diálogo de Edición
+        equipoAEditar?.let { equipo ->
+            EditEquipoDialog(
+                equipo = equipo,
+                onDismiss = { equipoAEditar = null },
+                onConfirm = { updatedEquipo ->
+                    equipoViewModel.actualizar(updatedEquipo)
+                    equipoAEditar = null
+                }
+            )
+        }
     }
+}
+
+@Composable
+fun EditEquipoDialog(
+    equipo: Equipo,
+    onDismiss: () -> Unit,
+    onConfirm: (Equipo) -> Unit
+) {
+    var nombre by remember { mutableStateOf(equipo.nombre) }
+    var marca by remember { mutableStateOf(equipo.marca) }
+    var serie by remember { mutableStateOf(equipo.numeroSerie) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Editar Equipo", color = Color.Black, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = nombre,
+                    onValueChange = { nombre = it },
+                    label = { Text("Nombre") },
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.Black, unfocusedTextColor = Color.Black)
+                )
+                OutlinedTextField(
+                    value = marca,
+                    onValueChange = { marca = it },
+                    label = { Text("Marca") },
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.Black, unfocusedTextColor = Color.Black)
+                )
+                OutlinedTextField(
+                    value = serie,
+                    onValueChange = { serie = it },
+                    label = { Text("S/N") },
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.Black, unfocusedTextColor = Color.Black)
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { 
+                onConfirm(equipo.copy(nombre = nombre, marca = marca, numeroSerie = serie))
+            }) { Text("Guardar") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar", color = Color.Black) }
+        },
+        containerColor = Color.White
+    )
 }
 
 @Composable
 private fun EquipoCard(
     equipo: Equipo,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onEdit: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                equipo.nombre,
-                color = Color.Black,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    equipo.nombre,
+                    color = Color.Black,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                 )
-            )
+                IconButton(onClick = onEdit) {
+                    Icon(Icons.Default.Edit, contentDescription = "Editar", tint = PrimaryPastel)
+                }
+            }
 
             HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
 
@@ -152,4 +215,15 @@ fun DetailRow(label: String, value: String) {
             color = Color.Black
         )
     }
+}
+
+private fun Equipo.copy(nombre: String, marca: String, numeroSerie: String): Equipo {
+    return Equipo(
+        id = this.id,
+        nombre = nombre,
+        categoria = this.categoria,
+        marca = marca,
+        numeroSerie = numeroSerie,
+        disponible = this.disponible
+    )
 }
