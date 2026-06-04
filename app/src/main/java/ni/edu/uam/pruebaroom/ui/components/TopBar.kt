@@ -29,7 +29,7 @@ fun AppTopBar(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                color = OnPrimaryPastel
+                color = Color.Black
             )
         },
         navigationIcon = {
@@ -38,14 +38,17 @@ fun AppTopBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Atras",
-                        tint = OnPrimaryPastel
+                        tint = Color.Black
                     )
                 }
             }
         },
         actions = { actions() },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = PrimaryPastel
+            containerColor = PrimaryPastel,
+            titleContentColor = Color.Black,
+            navigationIconContentColor = Color.Black,
+            actionIconContentColor = Color.Black
         )
     )
 }
